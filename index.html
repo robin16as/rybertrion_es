@@ -193,17 +193,23 @@ function render(){
  grid.innerHTML=h||'<div class="none">No matching jobs yet. Try a broader search.</div>';
 }
 
-document.getElementById('go').onclick=function(){render();document.getElementById('jobs').scrollIntoView({behavior:'smooth'})};
-['q','loc'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('go').click()})});
+document.getElementById('go').onclick = function() {
+  render();
+  document.getElementById('jobs').scrollIntoView({ behavior: 'smooth' });
+};
+
+['q', 'loc'].forEach(function(id) {
+  document.getElementById(id).addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('go').click();
+  });
+});
 
 function openLogin() {
   if (window.Clerk) {
-    window.Clerk.openSignIn({
-      afterSignInUrl: window.location.href,
-      afterSignUpUrl: window.location.href
-    });
+    window.Clerk.openSignIn();
   }
 }
+
 
 
 document.querySelectorAll('a.btn.red').forEach(function(btn){
