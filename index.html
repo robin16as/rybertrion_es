@@ -196,10 +196,15 @@ function render(){
 document.getElementById('go').onclick=function(){render();document.getElementById('jobs').scrollIntoView({behavior:'smooth'})};
 ['q','loc'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('go').click()})});
 
-function openLogin(){
- var clerkHost="factual-muskrat-8297"+".accounts.dev";
- window.location.href="https://"+clerkHost+"/sign-in?redirect_url="+encodeURIComponent(window.location.href);
+function openLogin() {
+  if (window.Clerk) {
+    window.Clerk.openSignIn({
+      afterSignInUrl: window.location.href,
+      afterSignUpUrl: window.location.href
+    });
+  }
 }
+
 
 document.querySelectorAll('a.btn.red').forEach(function(btn){
  if(btn.textContent.indexOf('Post a Job')>-1){
