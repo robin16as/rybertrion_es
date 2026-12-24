@@ -261,7 +261,7 @@ window.addEventListener('load',function(){
  if(signBtn)signBtn.onclick=openLogin;
 var clerkHost = "factual-muskrat-8297.clerk.accounts.dev";
 var s = document.createElement('script');
-s.src = "https://" + clerkHost + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js";
+s.src = "https://" + clerkHost + "/npm/@clerk/clerk-js@latest/dist/clerk.browser.js";
 s.crossOrigin = "anonymous";
 s.setAttribute("data-clerk-publishable-key", "pk_test_ZmFjdHVhbC1tdXNrcmF0LTgyOTcuY2xlcmsuYWNjb3VudHMuZGV2JA");
  s.onload=async function(){
