@@ -259,11 +259,11 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
 window.addEventListener('load',function(){
  var signBtn=document.getElementById('sign-in-btn');
  if(signBtn)signBtn.onclick=openLogin;
- var clerkHost="factual-muskrat-8297"+".clerk.accounts.dev";
- var s=document.createElement('script');
-  s.src = "https://" + clerkHost + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js";
-  s.crossOrigin = "anonymous";
- s.setAttribute("data-clerk-publishable-key", "pk_test_ZmFjdHVhbC1tdXNrcmF0LTgyOTcuY2xlcmsuYWNjb3VudHMuZGV2JA");
+var clerkHost = "factual-muskrat-8297.clerk.accounts.dev";
+var s = document.createElement('script');
+s.src = "https://" + clerkHost + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js";
+s.crossOrigin = "anonymous";
+s.setAttribute("data-clerk-publishable-key", "pk_test_ZmFjdHVhbC1tdXNrcmF0LTgyOTcuY2xlcmsuYWNjb3VudHMuZGV2JA");
  s.onload=async function(){
   if(window.Clerk){
    await window.Clerk.load();
