@@ -257,45 +257,34 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
 });
 </script>
 
+<script
+  async
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_ZmFjdHVhbC1tdXNrcmF0LTgyOTcuY2xlcmsuYWNjb3VudHMuZGV2JA"
+  data-clerk-ui-url="https://factual-muskrat-8297.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  src="https://factual-muskrat-8297.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript"
+></script>
+
 <script>
-  window.addEventListener('load', function() {
+  window.addEventListener('load', async function () {
     var signBtn = document.getElementById('sign-in-btn');
     if (signBtn) signBtn.onclick = openLogin;
-    var host = "factual-muskrat-8297.clerk.accounts.dev";
-    var pk = "pk_test_ZmFjdHVhbC1tdXNrcmF0LTgyOTcuY2xlcmsuYWNjb3VudHMuZGV2JA";
 
-    var uiScript = document.createElement('script');
-    uiScript.src = "https://" + host + "/npm/@clerk/ui@1/dist/ui.browser.js";
-    uiScript.crossOrigin = "anonymous";
-
-    uiScript.onload = function() {
-      var clerkScript = document.createElement('script');
-      clerkScript.src = "https://" + host + "/npm/@clerk/clerk-js@6/dist/clerk.browser.js";
-      clerkScript.crossOrigin = "anonymous";
-      clerkScript.setAttribute("data-clerk-publishable-key", pk);
-
-      clerkScript.onload = async function() {
-        if (window.Clerk) {
-          await window.Clerk.load({
-            ui: window.__internal_ClerkUICtor || window.ClerkUI
-          });
-          if (window.Clerk.user) {
-            currentUserId = window.Clerk.user.id;
-            if (signBtn) {
-              signBtn.textContent = 'Sign Out';
-              signBtn.onclick = async function() {
-                await window.Clerk.signOut();
-                window.location.reload();
-              };
-            }
-            render();
-          }
+    if (window.Clerk) {
+      await window.Clerk.load();
+      if (window.Clerk.user) {
+        currentUserId = window.Clerk.user.id;
+        if (signBtn) {
+          signBtn.textContent = 'Sign Out';
+          signBtn.onclick = async function () {
+            await window.Clerk.signOut();
+            window.location.reload();
+          };
         }
-      };
-      document.head.appendChild(clerkScript);
-    };
-
-    document.head.appendChild(uiScript);
+        render();
+      }
+    }
   });
 </script>
 </body>
