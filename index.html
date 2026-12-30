@@ -533,7 +533,8 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
   var subtitle = document.getElementById('ryb-gate-subtitle');
   var headerSvg = document.querySelector('#ryb-header-logo svg');
 
-  // 1. בדיקת סיכון חכמה: האם הגולש חשוד כבוט?
+  
+  // 1. בדיקת סיכון חכמה: בוטים תמיד נחסמים, וברענון רגיל יש רק 1% סיכוי לאימות
   function isSuspiciousBot() {
     var ua = (navigator.userAgent || '').toLowerCase();
     var botPattern = /bot|crawl|spider|headless|puppeteer|playwright|selenium|phantom|curl|wget|python/i;
@@ -542,19 +543,15 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
     if (!navigator.languages || navigator.languages.length === 0) return true;
     if (window.outerWidth === 0 && window.outerHeight === 0) return true;
 
-    // זיהוי רענונים מהירים מדי (פחות מ-3 שניות בין כניסות)
-    var now = Date.now();
-    var lastHit = Number(sessionStorage.getItem('ryb_last_hit') || 0);
-    sessionStorage.setItem('ryb_last_hit', String(now));
-    if (lastHit > 0 && (now - lastHit) < 3000) return true;
-
-    // אם הגולש כבר אומת בסשן הנוכחי, לא מציגים שוב
-    if (sessionStorage.getItem('ryb_human_ok') === '1') return false;
+    // אם המשתמש מרענן או כבר נמצא באתר: רק 1% סיכוי לבדיקה אקראית
+    if (sessionStorage.getItem('ryb_human_ok') === '1') {
+      return Math.random() < 0.01;
+    }
 
     // בכניסה ראשונה חדשה לגמרי: 35% סיכוי לבדיקה יזומה (ו-65% כניסה חלקה מיד)
     return Math.random() < 0.35;
   }
-
+ 
   var needChallenge = Math.random() < 0.5; // 50% ללא אתגר, 50% עם אתגר
 
   var otherChallenges = new Array('checkboxes', 'stopsign', 'vegetables', 'roads');
