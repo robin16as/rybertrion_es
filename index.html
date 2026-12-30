@@ -973,7 +973,7 @@ grid.appendChild(card);
       <button type="button" class="ryb-tab-btn" data-target="ryb-tab-contact">Contact Rybertrion</button>
     </div>
 
-    <!-- Tab 1: Job Offers -->
+      <!-- Tab 1: Job Offers -->
     <form class="ryb-tab-body active" id="ryb-tab-offers">
       <div class="ryb-row-2">
         <div class="ryb-field">
@@ -987,17 +987,13 @@ grid.appendChild(card);
       </div>
       <div class="ryb-row-2">
         <div class="ryb-field">
-          <label>Your Email (to receive offers) *</label>
-          <input type="email" id="ryb-off-email" required placeholder="you@example.com">
-        </div>
-        <div class="ryb-field">
           <label>Age *</label>
           <input type="number" id="ryb-off-age" min="16" max="99" required placeholder="25">
         </div>
-      </div>
-      <div class="ryb-field">
-        <label>Country *</label>
-        <input type="text" id="ryb-off-country" required placeholder="United States">
+        <div class="ryb-field">
+          <label>Country *</label>
+          <input type="text" id="ryb-off-country" required placeholder="United States">
+        </div>
       </div>
       <div class="ryb-field">
         <label>Skills *</label>
@@ -1073,7 +1069,6 @@ grid.appendChild(card);
       var u = window.Clerk.user;
       var emailAddr = (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || '';
       if (emailAddr) {
-        document.getElementById('ryb-off-email').value = emailAddr;
         document.getElementById('ryb-cnt-email').value = emailAddr;
       }
       if (u.firstName) document.getElementById('ryb-off-fname').value = u.firstName;
@@ -1099,14 +1094,12 @@ grid.appendChild(card);
       openApplyModal(heading ? heading.textContent.trim() : 'US Job Opportunity');
     }
   }, true);
-
   document.getElementById('ryb-tab-offers').onsubmit = function(e) {
     e.preventDefault();
     var btn = document.getElementById('ryb-off-submit');
     var status = document.getElementById('ryb-off-status');
     var fname = document.getElementById('ryb-off-fname').value.trim();
     var lname = document.getElementById('ryb-off-lname').value.trim();
-    var userEmail = document.getElementById('ryb-off-email').value.trim();
     var age = document.getElementById('ryb-off-age').value.trim();
     var country = document.getElementById('ryb-off-country').value.trim();
     var skills = document.getElementById('ryb-off-skills').value.trim();
@@ -1118,39 +1111,40 @@ grid.appendChild(card);
     var indUrl = 'https://www.indeed.' + 'com/jobs?q=' + q + '&l=' + loc;
     var glUrl = 'https://www.glassdoor.' + 'com/Job/jobs.htm?sc.keyword=' + q;
 
-        var offersText =
-      'Hi ' + fname + ' ' + lname + ',\n\n' +
-      'Based on your interest in ' + currentJobTitle + ' (' + country + ', Age: ' + age + ') and your skills (' + skills + '), here are your matched job offers:\n\n' +
+    var offersText =
+      'New Job Offers Request — Rybertrion\n\n' +
+      'Candidate: ' + fname + ' ' + lname + ' (Age: ' + age + ', Country: ' + country + ')\n' +
+      'Target Position: ' + currentJobTitle + '\n' +
+      'Skills: ' + skills + '\n\n' +
+      'Curated Job Links:\n' +
       '1. Rybertrion US Openings: ' + siteUrl + '\n' +
       '2. LinkedIn Jobs: ' + liUrl + '\n' +
       '3. Indeed Jobs: ' + indUrl + '\n' +
-      '4. Glassdoor Matches: ' + glUrl + '\n\n' +
-      'Want our team to personally review your profile? Use the "Contact Rybertrion" tab on our site.\n\n' +
-      'Best regards,\nRybertrion Recruiting Team';
+      '4. Glassdoor Matches: ' + glUrl;
 
     btn.disabled = true;
     btn.textContent = 'Sending Offers...';
     status.textContent = '';
 
     window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email: userEmail,
-      subject: 'Your Personalized Job Offers from Rybertrion (' + currentJobTitle + ')',
+      to_email: 're444444444444@gmail.com',
+      subject: 'Job Offers Request: ' + fname + ' ' + lname + ' (' + currentJobTitle + ')',
       message_html: offersText
     }).then(function() {
       btn.disabled = false;
       btn.textContent = 'Done';
       status.style.color = '#1a7f37';
-      status.textContent = 'Sent! Check ' + userEmail + ' for your job offers and links.';
+      status.textContent = 'Sent! Job offers & candidate details were sent to Rybertrion.';
     }, function(err) {
       btn.disabled = false;
       btn.textContent = 'Done';
       status.style.color = '#E31E24';
-      status.textContent = 'Error sending email. Check your EmailJS Template ID & Public Key.';
+      status.textContent = 'Error sending email. Check EmailJS Gmail permissions.';
       console.error('EmailJS Error:', err);
     });
   };
-
-  document.getElementById('ryb-tab-contact').onsubmit = function(e) {
+ 
+   document.getElementById('ryb-tab-contact').onsubmit = function(e) {
     e.preventDefault();
     var btn = document.getElementById('ryb-cnt-submit');
     var status = document.getElementById('ryb-cnt-status');
