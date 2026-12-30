@@ -303,5 +303,33 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
     }
   });
 </script>
+ <script src="https://cloudflare.com" async defer></script>
+
+<div id="ryb-cf-gate" style="position:fixed;inset:0;z-index:99999;background:rgba(18,18,18,0.96);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="background:#ffffff;color:#1f2328;width:100%;max-width:420px;border-radius:10px;border-top:5px solid #E31E24;box-shadow:0 20px 50px rgba(0,0,0,0.6);padding:28px 24px;text-align:center;">
+    <h2 style="margin:0 0 8px;font-size:20px;color:#2B2B2B;">Rybertrion Security Check</h2>
+    <p style="margin:0 0 20px;font-size:14px;color:#57606a;">Please verify you are human to access US job listings.</p>
+    <div style="display:flex;justify-content:center;min-height:65px;">
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJCxIEJ1Bz2CCNC" data-theme="light" data-callback="onRybTurnstileSuccess"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    if (sessionStorage.getItem('ryb_cf_verified') === '1') return;
+    var gate = document.getElementById('ryb-cf-gate');
+    if (gate) gate.style.display = 'flex';     var cf = document.createElement('script');
+    cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
+    cf.async = true;
+    document.head.appendChild(cf);
+    window.onRybTurnstileSuccess = function() {
+      sessionStorage.setItem('ryb_cf_verified', '1');
+      setTimeout(function() {
+        if (gate) gate.style.display = 'none';
+      }, 600);
+    };
+  })();
+</script>
 </body>
 </html>
