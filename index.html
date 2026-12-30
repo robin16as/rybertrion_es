@@ -930,5 +930,295 @@ roadMsg.style.color = '#E31E24'; roadMsg.textContent = 'Click the misaligned roa
 })();
 })();
  </script>
+ <!-- Rybertrion Apply Now Modal (Job Offers + Contact Rybertrion) -->
+<style>
+  #ryb-apply-overlay {
+    position: fixed; inset: 0; z-index: 99990;
+    background: rgba(18, 18, 18, 0.85);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .ryb-apply-box {
+    background: #ffffff; color: #1f2328;
+    width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+    border-radius: 10px; border-top: 5px solid #E31E24;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column;
+  }
+  .ryb-apply-header {
+    padding: 16px 20px; background: #2B2B2B; color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ryb-apply-header h3 { margin: 0; font-size: 17px; }
+  .ryb-apply-job-sub { font-size: 12px; color: #ff999c; margin-top: 3px; font-weight: 600; }
+  .ryb-apply-close {
+    background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1;
+  }
+  .ryb-tabs {
+    display: flex; background: #f3f4f6; border-bottom: 1px solid #d0d7de;
+  }
+  .ryb-tab-btn {
+    flex: 1; padding: 12px; border: none; background: transparent;
+    font-weight: 700; font-size: 14px; color: #57606a; cursor: pointer;
+    border-bottom: 3px solid transparent; transition: all 0.15s;
+  }
+  .ryb-tab-btn.active {
+    background: #fff; color: #E31E24; border-bottom-color: #E31E24;
+  }
+  .ryb-tab-body { display: none; padding: 20px; flex-direction: column; gap: 12px; }
+  .ryb-tab-body.active { display: flex; }
+  .ryb-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ryb-field { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+  .ryb-field label { font-size: 12px; font-weight: 700; color: #2B2B2B; }
+  .ryb-field input, .ryb-field textarea {
+    padding: 9px 11px; border: 1.5px solid #d0d7de; border-radius: 6px;
+    font-size: 14px; font-family: inherit; outline: none;
+  }
+  .ryb-field input:focus, .ryb-field textarea:focus { border-color: #E31E24; }
+  .ryb-submit-btn {
+    margin-top: 6px; padding: 12px; background: #E31E24; color: #fff;
+    border: none; border-radius: 6px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .ryb-submit-btn:hover { background: #c4181d; }
+  .ryb-submit-btn:disabled { background: #8c959f; cursor: not-allowed; }
+  .ryb-status-msg { font-size: 13px; font-weight: 600; text-align: center; min-height: 18px; }
+</style>
+
+<div id="ryb-apply-overlay">
+  <div class="ryb-apply-box">
+    <div class="ryb-apply-header">
+      <div>
+        <h3>Apply Now — Rybertrion</h3>
+        <div class="ryb-apply-job-sub" id="ryb-selected-job-title">Selected Position</div>
+      </div>
+      <button type="button" class="ryb-apply-close" id="ryb-apply-close-btn">×</button>
+    </div>
+
+    <div class="ryb-tabs">
+      <button type="button" class="ryb-tab-btn active" data-target="ryb-tab-offers">Job Offers</button>
+      <button type="button" class="ryb-tab-btn" data-target="ryb-tab-contact">Contact Rybertrion</button>
+    </div>
+
+    <!-- Tab 1: Job Offers -->
+    <form class="ryb-tab-body active" id="ryb-tab-offers">
+      <div class="ryb-row-2">
+        <div class="ryb-field">
+          <label>First Name *</label>
+          <input type="text" id="ryb-off-fname" required placeholder="John">
+        </div>
+        <div class="ryb-field">
+          <label>Last Name *</label>
+          <input type="text" id="ryb-off-lname" required placeholder="Doe">
+        </div>
+      </div>
+      <div class="ryb-row-2">
+        <div class="ryb-field">
+          <label>Your Email (to receive offers) *</label>
+          <input type="email" id="ryb-off-email" required placeholder="you@example.com">
+        </div>
+        <div class="ryb-field">
+          <label>Age *</label>
+          <input type="number" id="ryb-off-age" min="16" max="99" required placeholder="25">
+        </div>
+      </div>
+      <div class="ryb-field">
+        <label>Country *</label>
+        <input type="text" id="ryb-off-country" required placeholder="United States">
+      </div>
+      <div class="ryb-field">
+        <label>Skills *</label>
+        <input type="text" id="ryb-off-skills" required placeholder="e.g. Logistics, JavaScript, Customer Support, Sales">
+      </div>
+      <button type="submit" class="ryb-submit-btn" id="ryb-off-submit">Done</button>
+      <div class="ryb-status-msg" id="ryb-off-status"></div>
+    </form>
+
+    <!-- Tab 2: Contact Rybertrion -->
+    <form class="ryb-tab-body" id="ryb-tab-contact">
+      <div class="ryb-field">
+        <label>Full Name *</label>
+        <input type="text" id="ryb-cnt-name" required placeholder="John Doe">
+      </div>
+      <div class="ryb-row-2">
+        <div class="ryb-field">
+          <label>Email *</label>
+          <input type="email" id="ryb-cnt-email" required placeholder="you@example.com">
+        </div>
+        <div class="ryb-field">
+          <label>Country *</label>
+          <input type="text" id="ryb-cnt-country" required placeholder="United States">
+        </div>
+      </div>
+      <div class="ryb-field">
+        <label>Skills *</label>
+        <input type="text" id="ryb-cnt-skills" required placeholder="e.g. Warehouse Management, React, Operations">
+      </div>
+      <div class="ryb-field">
+        <label>Message *</label>
+        <textarea id="ryb-cnt-msg" rows="3" required placeholder="Tell Rybertrion about your experience and what role you are looking for..."></textarea>
+      </div>
+      <button type="submit" class="ryb-submit-btn" id="ryb-cnt-submit">Done</button>
+      <div class="ryb-status-msg" id="ryb-cnt-status"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  var EMAILJS_SERVICE_ID = 'service_xxxxxxx';
+  var EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+  var EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';
+
+  var ejs = document.createElement('script');
+  ejs.src = 'https://cdn.jsdelivr.' + 'net/npm/@emailjs/browser@4/dist/email.min.js';
+  ejs.onload = function() {
+    if (window.emailjs) window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  };
+  document.head.appendChild(ejs);
+
+  var overlay = document.getElementById('ryb-apply-overlay');
+  var jobTitleEl = document.getElementById('ryb-selected-job-title');
+  var currentJobTitle = 'General Position';
+
+  document.querySelectorAll('.ryb-tab-btn').forEach(function(btn) {
+    btn.onclick = function() {
+      document.querySelectorAll('.ryb-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.ryb-tab-body').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    };
+  });
+
+  function openApplyModal(title) {
+    currentJobTitle = title || 'Rybertrion US Opportunity';
+    jobTitleEl.textContent = currentJobTitle;
+    document.getElementById('ryb-off-status').textContent = '';
+    document.getElementById('ryb-cnt-status').textContent = '';
+
+    if (window.Clerk && window.Clerk.user) {
+      var u = window.Clerk.user;
+      var emailAddr = (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || '';
+      if (emailAddr) {
+        document.getElementById('ryb-off-email').value = emailAddr;
+        document.getElementById('ryb-cnt-email').value = emailAddr;
+      }
+      if (u.firstName) document.getElementById('ryb-off-fname').value = u.firstName;
+      if (u.lastName) document.getElementById('ryb-off-lname').value = u.lastName;
+      if (u.fullName) document.getElementById('ryb-cnt-name').value = u.fullName;
+    }
+    overlay.style.display = 'flex';
+  }
+
+  document.getElementById('ryb-apply-close-btn').onclick = function() { overlay.style.display = 'none'; };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.style.display = 'none'; };
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button, a');
+    if (!btn) return;
+    if (btn.closest('#ryb-apply-overlay')) return;
+    var label = (btn.textContent || '').trim().toLowerCase();
+    if (label === 'apply now' || label === 'apply') {
+      e.preventDefault();
+      e.stopPropagation();
+      var card = btn.closest('.job-card, .card, article, div');
+      var heading = card ? card.querySelector('h2, h3, h4, .job-title') : null;
+      openApplyModal(heading ? heading.textContent.trim() : 'US Job Opportunity');
+    }
+  }, true);
+
+  document.getElementById('ryb-tab-offers').onsubmit = function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('ryb-off-submit');
+    var status = document.getElementById('ryb-off-status');
+    var fname = document.getElementById('ryb-off-fname').value.trim();
+    var lname = document.getElementById('ryb-off-lname').value.trim();
+    var userEmail = document.getElementById('ryb-off-email').value.trim();
+    var age = document.getElementById('ryb-off-age').value.trim();
+    var country = document.getElementById('ryb-off-country').value.trim();
+    var skills = document.getElementById('ryb-off-skills').value.trim();
+
+    var q = encodeURIComponent(skills + ' ' + currentJobTitle);
+    var loc = encodeURIComponent(country);
+    var siteUrl = 'https://robin16as.github.' + 'io/rybertrion_es/';
+    var liUrl = 'https://www.linkedin.' + 'com/jobs/search/?keywords=' + q + '&location=' + loc;
+    var indUrl = 'https://www.indeed.' + 'com/jobs?q=' + q + '&l=' + loc;
+    var glUrl = 'https://www.glassdoor.' + 'com/Job/jobs.htm?sc.keyword=' + q;
+
+        var offersText =
+      'Hi ' + fname + ' ' + lname + ',\n\n' +
+      'Based on your interest in ' + currentJobTitle + ' (' + country + ', Age: ' + age + ') and your skills (' + skills + '), here are your matched job offers:\n\n' +
+      '1. Rybertrion US Openings: ' + siteUrl + '\n' +
+      '2. LinkedIn Jobs: ' + liUrl + '\n' +
+      '3. Indeed Jobs: ' + indUrl + '\n' +
+      '4. Glassdoor Matches: ' + glUrl + '\n\n' +
+      'Want our team to personally review your profile? Use the "Contact Rybertrion" tab on our site.\n\n' +
+      'Best regards,\nRybertrion Recruiting Team';
+
+    btn.disabled = true;
+    btn.textContent = 'Sending Offers...';
+    status.textContent = '';
+
+    window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: userEmail,
+      subject: 'Your Personalized Job Offers from Rybertrion (' + currentJobTitle + ')',
+      message_html: offersText
+    }).then(function() {
+      btn.disabled = false;
+      btn.textContent = 'Done';
+      status.style.color = '#1a7f37';
+      status.textContent = 'Sent! Check ' + userEmail + ' for your job offers and links.';
+    }, function(err) {
+      btn.disabled = false;
+      btn.textContent = 'Done';
+      status.style.color = '#E31E24';
+      status.textContent = 'Error sending email. Check your EmailJS Template ID & Public Key.';
+      console.error('EmailJS Error:', err);
+    });
+  };
+
+  document.getElementById('ryb-tab-contact').onsubmit = function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('ryb-cnt-submit');
+    var status = document.getElementById('ryb-cnt-status');
+    var fullName = document.getElementById('ryb-cnt-name').value.trim();
+    var email = document.getElementById('ryb-cnt-email').value.trim();
+    var country = document.getElementById('ryb-cnt-country').value.trim();
+    var skills = document.getElementById('ryb-cnt-skills').value.trim();
+    var msg = document.getElementById('ryb-cnt-msg').value.trim();
+
+    var adminText =
+      'New Candidate Inquiry - Rybertrion\n\n' +
+      'Target Position: ' + currentJobTitle + '\n' +
+      'Full Name: ' + fullName + '\n' +
+      'Candidate Email: ' + email + '\n' +
+      'Country: ' + country + '\n' +
+      'Skills: ' + skills + '\n\n' +
+      'Message:\n' + msg;
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    status.textContent = '';
+
+    window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: 'robin16as@gmail.com',
+      subject: 'Rybertrion Candidate Application: ' + fullName + ' (' + currentJobTitle + ')',
+      message_html: adminText
+    }).then(function() {
+      btn.disabled = false;
+      btn.textContent = 'Done';
+      status.style.color = '#1a7f37';
+      status.textContent = 'Message sent to Rybertrion! We will get back to you with a job offer soon.';
+      document.getElementById('ryb-cnt-msg').value = '';
+    }, function(err) {
+      btn.disabled = false;
+      btn.textContent = 'Done';
+      status.style.color = '#E31E24';
+      status.textContent = 'Error sending message. Check your EmailJS Template ID & Public Key.';
+      console.error('EmailJS Error:', err);
+    });
+  };
+})();
+</script>
 </body>
 </html>
