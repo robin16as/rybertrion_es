@@ -677,70 +677,70 @@ grid.appendChild(card);
       msg3d.textContent = 'Incorrect text. Watch closely or click ↻ for another video.';
     }
   };
-// Challenge C: 4x4 Stop Sign Split Image
-(function buildStopSignChallenge() {
-var canvas = document.createElement('canvas');
-canvas.width = 400; canvas.height = 400;
-var ctx = canvas.getContext('2d');
-ctx.fillStyle = '#bfe3f7'; ctx.fillRect(0, 0, 400, 260);
-ctx.fillStyle = '#5c8a3c'; ctx.fillRect(0, 250, 400, 150);
-ctx.fillStyle = '#e6ece8'; ctx.fillRect(15, 160, 230, 110);
-ctx.fillStyle = '#8b7d6b';
-ctx.beginPath(); ctx.moveTo(10, 160); ctx.lineTo(130, 105); ctx.lineTo(250, 160); ctx.closePath(); ctx.fill();
-ctx.fillStyle = '#3b4a54';
-ctx.fillRect(45, 185, 32, 42); ctx.fillRect(115, 185, 32, 42); ctx.fillRect(185, 185, 32, 42);
-ctx.fillStyle = '#b0b8bf'; ctx.fillRect(0, 310, 400, 18);
-ctx.fillStyle = '#8d969e'; ctx.fillRect(272, 195, 14, 205);
-var cx = 278, cy = 140, r = 64;
-ctx.beginPath();
-for (var i = 0; i < 8; i++) {
-var ang = (Math.PI / 8) + (i * Math.PI / 4);
-var px = cx + r * Math.cos(ang), py = cy + r * Math.sin(ang);
-if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-}
-ctx.closePath();
-ctx.fillStyle = '#d91921'; ctx.fill();
-ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Arial, sans-serif';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText('STOP', cx, cy + 2);
-var stopGrid = document.getElementById('ryb-stop-grid');
-var stopMsg = document.getElementById('ryb-stop-msg');
-var correctIndices = new Array(2, 3, 6, 7);
-for (var idx = 0; idx < 16; idx++) {
-var rIdx = Math.floor(idx / 4), cIdx = idx % 4;
-var tileCanvas = document.createElement('canvas');
-tileCanvas.width = 100; tileCanvas.height = 100;
-tileCanvas.getContext('2d').drawImage(canvas, cIdx * 100, rIdx * 100, 100, 100, 0, 0, 100, 100);
-var cell = document.createElement('div');
-cell.className = 'ryb-img-cell';
-cell.dataset.idx = String(idx);
-var img = document.createElement('img');
-img.src = tileCanvas.toDataURL();
-var badge = document.createElement('div');
-badge.className = 'ryb-cell-check';
-badge.textContent = '✓';
-cell.appendChild(img);
-cell.appendChild(badge);
-cell.onclick = function() { this.classList.toggle('selected'); };
-stopGrid.appendChild(cell);
-}
-document.getElementById('ryb-stop-reset').onclick = function() {
-stopGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) { c.classList.remove('selected'); });
-stopMsg.textContent = '';
-};
-document.getElementById('ryb-stop-verify').onclick = function() {
-var selected = new Array();
-stopGrid.querySelectorAll('.ryb-img-cell.selected').forEach(function(c) { selected.push(Number(c.dataset.idx)); });
-var isMatch = selected.length === correctIndices.length && correctIndices.every(function(v) { return selected.indexOf(v) >= 0; });
-if (isMatch) {
-stopMsg.style.color = '#1a7f37'; stopMsg.textContent = 'Stop Sign verified!';
-finishVerification();
-} else {
-stopMsg.style.color = '#E31E24'; stopMsg.textContent = 'Select all 4 squares containing the red Stop Sign.';
-}
-};
-})();
+  // Challenge C: 4x4 Real Image Stop Sign Challenge
+  (function buildStopSignChallenge() {
+    var stopGrid = document.getElementById('ryb-stop-grid');
+    var stopMsg = document.getElementById('ryb-stop-msg');
+    // 4 הריבועים של תמרור ה-STOP האדום: שורה 0 עמודות 2,3 (אינדקסים 2,3) ושורה 1 עמודות 2,3 (אינדקסים 6,7)
+    var correctIndices = new Array(2, 3, 6, 7);
+
+    for (var idx = 0; idx < 16; idx++) {
+      var rIdx = Math.floor(idx / 4);
+      var cIdx = idx % 4;
+
+      var cell = document.createElement('div');
+      cell.className = 'ryb-img-cell';
+      cell.dataset.idx = String(idx);
+
+      var tileDiv = document.createElement('div');
+      tileDiv.style.width = '100%';
+      tileDiv.style.height = '100%';
+      tileDiv.style.backgroundImage = 'url("stop_sign.png")';
+      tileDiv.style.backgroundSize = '400% 400%';
+      tileDiv.style.backgroundPosition = (cIdx * 33.3333) + '% ' + (rIdx * 33.3333) + '%';
+      tileDiv.style.backgroundRepeat = 'no-repeat';
+      tileDiv.style.transition = 'transform 0.15s ease';
+
+      var badge = document.createElement('div');
+      badge.className = 'ryb-cell-check';
+      badge.textContent = '✓';
+
+      cell.appendChild(tileDiv);
+      cell.appendChild(badge);
+      cell.onclick = function() {
+        this.classList.toggle('selected');
+        var inner = this.firstElementChild;
+        if (inner) inner.style.transform = this.classList.contains('selected') ? 'scale(0.86)' : 'scale(1)';
+      };
+      stopGrid.appendChild(cell);
+    }
+
+    document.getElementById('ryb-stop-reset').onclick = function() {
+      stopGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) {
+        c.classList.remove('selected');
+        if (c.firstElementChild) c.firstElementChild.style.transform = 'scale(1)';
+      });
+      stopMsg.textContent = '';
+    };
+
+    document.getElementById('ryb-stop-verify').onclick = function() {
+      var selected = new Array();
+      stopGrid.querySelectorAll('.ryb-img-cell.selected').forEach(function(c) {
+        selected.push(Number(c.dataset.idx));
+      });
+      var isMatch = selected.length === correctIndices.length && correctIndices.every(function(v) {
+        return selected.indexOf(v) >= 0;
+      });
+      if (isMatch) {
+        stopMsg.style.color = '#1a7f37';
+        stopMsg.textContent = 'Stop Sign verified!';
+        finishVerification();
+      } else {
+        stopMsg.style.color = '#E31E24';
+        stopMsg.textContent = 'Select all 4 squares containing the red Stop Sign.';
+      }
+    };
+  })();
   // Challenge D: 3x3 Real Image Vegetable Challenge
   (function buildVegetableChallenge() {
     var vegGrid = document.getElementById('ryb-veg-grid');
