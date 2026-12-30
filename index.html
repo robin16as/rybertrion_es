@@ -787,88 +787,73 @@ stopMsg.style.color = '#E31E24'; stopMsg.textContent = 'Select all 4 squares con
       }
     };
   })();
-// Challenge E: 3x3 Reassemble the Intersection (90° rotation per click)
-(function buildRoadChallenge() {
-var canvas = document.createElement('canvas');
-canvas.width = 360; canvas.height = 360;
-var ctx = canvas.getContext('2d');
-ctx.fillStyle = '#4e6e3a'; ctx.fillRect(0, 0, 360, 360);
-ctx.fillStyle = '#6c874a';
-ctx.beginPath(); ctx.arc(85, 85, 55, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(275, 85, 55, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(85, 275, 55, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(275, 275, 55, 0, Math.PI * 2); ctx.fill();
-ctx.lineWidth = 22; ctx.strokeStyle = '#737980';
-ctx.beginPath(); ctx.arc(85, 85, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(275, 85, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(85, 275, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(275, 275, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.lineWidth = 2; ctx.setLineDash(new Array(6, 6)); ctx.strokeStyle = '#ffffff';
-ctx.beginPath(); ctx.arc(85, 85, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(275, 85, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(85, 275, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(275, 275, 65, 0, Math.PI * 2); ctx.stroke();
-ctx.setLineDash(new Array());
-ctx.fillStyle = '#5c6268'; ctx.fillRect(0, 152, 360, 56);
-ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 179, 360, 2);
-ctx.fillStyle = '#686f76'; ctx.fillRect(152, 0, 56, 360);
-ctx.fillStyle = '#ffffff'; ctx.fillRect(179, 0, 2, 360);
-ctx.fillStyle = '#facc15'; ctx.fillRect(158, 95, 7, 13); ctx.fillRect(110, 186, 13, 7);
-ctx.fillStyle = '#E31E24'; ctx.fillRect(186, 220, 7, 13); ctx.fillRect(230, 160, 13, 7);
-var roadGrid = document.getElementById('ryb-road-grid');
-var roadMsg = document.getElementById('ryb-road-msg');
-var startAngles = new Array(0, 90, 180, 270);
-var tileImgs = new Array();
-function randomizeRoads() {
-var anyRotated = false;
-tileImgs.forEach(function(item) {
-var deg = startAngles.at(Math.floor(Math.random() * startAngles.length));
-if (deg !== 0) anyRotated = true;
-item.deg = deg;
-item.img.style.transform = 'rotate(' + deg + 'deg)';
-});
-if (!anyRotated) {
-tileImgs.forEach(function(item, i) {
-if (i === 0) {
-item.deg = 90;
-item.img.style.transform = 'rotate(90deg)';
-}
-});
-}
-roadMsg.textContent = '';
-}
-for (var idx = 0; idx < 9; idx++) {
-var rIdx = Math.floor(idx / 3), cIdx = idx % 3;
-var tileCanvas = document.createElement('canvas');
-tileCanvas.width = 120; tileCanvas.height = 120;
-tileCanvas.getContext('2d').drawImage(canvas, cIdx * 120, rIdx * 120, 120, 120, 0, 0, 120, 120);
-var cell = document.createElement('div');
-cell.className = 'ryb-img-cell';
-var img = document.createElement('img');
-img.src = tileCanvas.toDataURL();
-var stateObj = { img: img, deg: 0 };
-tileImgs.push(stateObj);
-(function(st) {
-cell.onclick = function() {
-st.deg += 90;
-st.img.style.transform = 'rotate(' + st.deg + 'deg)';
-};
-})(stateObj);
-cell.appendChild(img);
-roadGrid.appendChild(cell);
-}
-randomizeRoads();
-document.getElementById('ryb-road-reset').onclick = randomizeRoads;
-document.getElementById('ryb-road-verify').onclick = function() {
-var allAligned = tileImgs.every(function(st) { return (st.deg % 360) === 0; });
-if (allAligned) {
-roadMsg.style.color = '#1a7f37'; roadMsg.textContent = 'Intersection reassembled!';
-finishVerification();
-} else {
-roadMsg.style.color = '#E31E24'; roadMsg.textContent = 'Click the misaligned road tiles to rotate them 90° until connected.';
-}
-};
-})();
+  // Challenge E: 3x3 Real Image Intersection Rotation Puzzle
+  (function buildRoadChallenge() {
+    var roadGrid = document.getElementById('ryb-road-grid');
+    var roadMsg = document.getElementById('ryb-road-msg');
+    var startAngles = new Array(0, 90, 180, 270);
+    var tileStates = new Array();
+
+    function randomizeRoads() {
+      var anyRotated = false;
+      tileStates.forEach(function(item) {
+        var deg = startAngles.at(Math.floor(Math.random() * startAngles.length));
+        if (deg !== 0) anyRotated = true;
+        item.deg = deg;
+        item.el.style.transform = 'rotate(' + deg + 'deg)';
+      });
+      if (!anyRotated && tileStates.length > 0) {
+        tileStates.at(0).deg = 90;
+        tileStates.at(0).el.style.transform = 'rotate(90deg)';
+      }
+      roadMsg.textContent = '';
+    }
+
+    for (var idx = 0; idx < 9; idx++) {
+      var rIdx = Math.floor(idx / 3);
+      var cIdx = idx % 3;
+
+      var cell = document.createElement('div');
+      cell.className = 'ryb-img-cell';
+
+      var tileDiv = document.createElement('div');
+      tileDiv.style.width = '100%';
+      tileDiv.style.height = '100%';
+      tileDiv.style.backgroundImage = 'url("roads_grid.png")';
+      tileDiv.style.backgroundSize = '300% 300%';
+      tileDiv.style.backgroundPosition = (cIdx * 50) + '% ' + (rIdx * 50) + '%';
+      tileDiv.style.backgroundRepeat = 'no-repeat';
+      tileDiv.style.transition = 'transform 0.22s ease';
+
+      var stateObj = { el: tileDiv, deg: 0 };
+      tileStates.push(stateObj);
+
+      (function(st) {
+        cell.onclick = function() {
+          st.deg += 90;
+          st.el.style.transform = 'rotate(' + st.deg + 'deg)';
+        };
+      })(stateObj);
+
+      cell.appendChild(tileDiv);
+      roadGrid.appendChild(cell);
+    }
+
+    randomizeRoads();
+
+    document.getElementById('ryb-road-reset').onclick = randomizeRoads;
+    document.getElementById('ryb-road-verify').onclick = function() {
+      var allAligned = tileStates.every(function(st) { return (st.deg % 360) === 0; });
+      if (allAligned) {
+        roadMsg.style.color = '#1a7f37';
+        roadMsg.textContent = 'Intersection reassembled!';
+        finishVerification();
+      } else {
+        roadMsg.style.color = '#E31E24';
+        roadMsg.textContent = 'Click the misaligned road tiles to rotate them 90° until connected.';
+      }
+    };
+  })();
 })();
  </script>
  <!-- Rybertrion Apply Now Modal (Job Offers + Contact Rybertrion) -->
