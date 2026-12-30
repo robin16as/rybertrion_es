@@ -528,15 +528,36 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
 
 <script>
 (function() {
-var overlay = document.getElementById('ryb-gate-overlay');
-var box = document.getElementById('ryb-gate-box');
-var subtitle = document.getElementById('ryb-gate-subtitle');
-var headerSvg = document.querySelector('#ryb-header-logo svg');
-var cf = document.createElement('script');
-cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
-cf.async = true;
-document.head.appendChild(cf);
-    var otherChallenges = new Array('checkboxes', 'stopsign', 'vegetables', 'roads');
+  var overlay = document.getElementById('ryb-gate-overlay');
+  var box = document.getElementById('ryb-gate-box');
+  var subtitle = document.getElementById('ryb-gate-subtitle');
+  var headerSvg = document.querySelector('#ryb-header-logo svg');
+
+  // 1. בדיקת סיכון חכמה: האם הגולש חשוד כבוט?
+  function isSuspiciousBot() {
+    var ua = (navigator.userAgent || '').toLowerCase();
+    var botPattern = /bot|crawl|spider|headless|puppeteer|playwright|selenium|phantom|curl|wget|python/i;
+    if (navigator.webdriver) return true;
+    if (botPattern.test(ua)) return true;
+    if (!navigator.languages || navigator.languages.length === 0) return true;
+    if (window.outerWidth === 0 && window.outerHeight === 0) return true;
+
+    // זיהוי רענונים מהירים מדי (פחות מ-3 שניות בין כניסות)
+    var now = Date.now();
+    var lastHit = Number(sessionStorage.getItem('ryb_last_hit') || 0);
+    sessionStorage.setItem('ryb_last_hit', String(now));
+    if (lastHit > 0 && (now - lastHit) < 3000) return true;
+
+    // אם הגולש כבר אומת בסשן הנוכחי, לא מציגים שוב
+    if (sessionStorage.getItem('ryb_human_ok') === '1') return false;
+
+    // בכניסה ראשונה חדשה לגמרי: 35% סיכוי לבדיקה יזומה (ו-65% כניסה חלקה מיד)
+    return Math.random() < 0.35;
+  }
+
+  var needChallenge = Math.random() < 0.5; // 50% ללא אתגר, 50% עם אתגר
+
+  var otherChallenges = new Array('checkboxes', 'stopsign', 'vegetables', 'roads');
   var lastChallenge = localStorage.getItem('ryb_last_challenge');
   var chosen;
 
@@ -547,25 +568,48 @@ document.head.appendChild(cf);
     chosen = pool.at(Math.floor(Math.random() * pool.length));
   }
   localStorage.setItem('ryb_last_challenge', chosen);
-var titles = {
+
+  var titles = {
     'checkboxes': 'Step 2 of 2: Find and check "I\'m not a robot"',
-'3d': 'Step 2 of 2: Decode the 3D Rotating Text',
-'stopsign': 'Step 2 of 2: Select all squares with a Stop Sign',
-'vegetables': 'Step 2 of 2: Select all squares with a Vegetable',
-'roads': 'Step 2 of 2: Click tiles to rotate 90° and align the Intersection'
-};
-function finishVerification() {
-subtitle.textContent = 'Verified! Entering Rybertrion...';
-setTimeout(function() { overlay.style.display = 'none'; }, 450);
-}
-window.onRybCfDone = function() {
-setTimeout(function() {
-document.getElementById('panel-cf').classList.remove('active');
-if (chosen === 'checkboxes') box.classList.add('wide-mode');
-subtitle.textContent = titles.chosen || titles[chosen];
-document.getElementById('panel-' + chosen).classList.add('active');
-}, 400);
-};
+    '3d': 'Step 2 of 2: Decode the 3D Rotating Text',
+    'stopsign': 'Step 2 of 2: Select all squares with a Stop Sign',
+    'vegetables': 'Step 2 of 2: Select all squares with a Vegetable',
+    'roads': 'Step 2 of 2: Click tiles to rotate 90° and align the Intersection'
+  };
+
+  function finishVerification() {
+    sessionStorage.setItem('ryb_human_ok', '1');
+    subtitle.textContent = 'Verified! Entering Rybertrion...';
+    setTimeout(function() { overlay.style.display = 'none'; }, 450);
+  }
+
+  window.onRybCfDone = function() {
+    setTimeout(function() {
+      // 50% סיכוי: אימות מהיר ללא אתגר (נכנס מיד אחרי Cloudflare)
+      if (!needChallenge) {
+        finishVerification();
+        return;
+      }
+      // 50% סיכוי: מעבר לשלב 2 (אחד מ-5 האתגרים)
+      document.getElementById('panel-cf').classList.remove('active');
+      if (chosen === 'checkboxes') box.classList.add('wide-mode');
+      subtitle.textContent = titles[chosen] || titles['checkboxes'];
+      document.getElementById('panel-' + chosen).classList.add('active');
+    }, 400);
+  };
+
+  // הפעלת חלון האימות רק אם זוהה חשד או בבדיקה יזומה ראשונית
+  if (isSuspiciousBot()) {
+    overlay.style.display = 'flex';
+    subtitle.textContent = needChallenge ? 'Step 1 of 2: Security Verification' : 'Quick Security Check...';
+    var cf = document.createElement('script');
+    cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
+    cf.async = true;
+    document.head.appendChild(cf);
+  } else {
+    sessionStorage.setItem('ryb_human_ok', '1');
+    overlay.style.display = 'none';
+  }
 // Challenge A: 55 Checkbox Grid
 var grid = document.getElementById('ryb-captcha-grid');
 var cbStatus = document.getElementById('ryb-cb-status');
