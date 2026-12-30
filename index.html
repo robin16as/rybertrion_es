@@ -735,59 +735,58 @@ stopMsg.style.color = '#E31E24'; stopMsg.textContent = 'Select all 4 squares con
 }
 };
 })();
-// Challenge D: 3x3 Vegetable Challenge
-(function buildVegetableChallenge() {
-var vegGrid = document.getElementById('ryb-veg-grid');
-var vegMsg = document.getElementById('ryb-veg-msg');
-var items3x3 = new Array(
-{ emoji: '🍅', bg: '#eef6ea', veg: false },
-{ emoji: '🥕', bg: '#ffffff', veg: true },
-{ emoji: '🧅', bg: '#f8f9fa', veg: true },
-{ emoji: '🍌', bg: '#eef5ec', veg: false },
-{ emoji: '🍇', bg: '#f7f5f0', veg: false },
-{ emoji: '🌽', bg: '#eef6ea', veg: true },
-{ emoji: '🥑', bg: '#f4efe6', veg: false },
-{ emoji: '🥔', bg: '#e9ecef', veg: true, hat: true },
-{ emoji: '🍆', bg: '#ffffff', veg: true }
-);
-items3x3.forEach(function(item) {
-var cell = document.createElement('div');
-cell.className = 'ryb-img-cell';
-cell.dataset.veg = item.veg ? '1' : '0';
-var badge = document.createElement('div');
-badge.className = 'ryb-cell-check'; badge.textContent = '✓';
-var art = document.createElement('div');
-art.className = 'ryb-veg-art'; art.style.background = item.bg;
-if (item.hat) {
-var hat = document.createElement('div');
-hat.textContent = '🎩'; hat.style.fontSize = '22px'; hat.style.marginBottom = '-10px';
-art.appendChild(hat);
-}
-var mainEmoji = document.createElement('div');
-mainEmoji.textContent = item.emoji; mainEmoji.style.fontSize = '48px';
-art.appendChild(mainEmoji);
-cell.appendChild(badge); cell.appendChild(art);
-cell.onclick = function() { cell.classList.toggle('selected'); };
-vegGrid.appendChild(cell);
-});
-document.getElementById('ryb-veg-reset').onclick = function() {
-vegGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) { c.classList.remove('selected'); });
-vegMsg.textContent = '';
-};
-document.getElementById('ryb-veg-verify').onclick = function() {
-var cells = vegGrid.querySelectorAll('.ryb-img-cell');
-var ok = true;
-cells.forEach(function(c) {
-if ((c.dataset.veg === '1') !== c.classList.contains('selected')) ok = false;
-});
-if (ok) {
-vegMsg.style.color = '#1a7f37'; vegMsg.textContent = 'Vegetables verified!';
-finishVerification();
-} else {
-vegMsg.style.color = '#E31E24'; vegMsg.textContent = 'Hint: Tomatoes, bananas, grapes & avocados are botanical fruits!';
-}
-};
-})();
+  // Challenge D: 3x3 Real Image Vegetable Challenge
+  (function buildVegetableChallenge() {
+    var vegGrid = document.getElementById('ryb-veg-grid');
+    var vegMsg = document.getElementById('ryb-veg-msg');
+    // 0:עגבנייה (פרי), 1:גזר (ירק), 2:בצל (ירק), 3:בננה (פרי), 4:ענבים (פרי), 5:תירס (ירק), 6:אבוקדו (פרי), 7:מר תפו"א (ירק), 8:חציל (ירק)
+    var isVegMap = new Array(false, true, true, false, false, true, false, true, true);
+
+    for (var idx = 0; idx < 9; idx++) {
+      var rIdx = Math.floor(idx / 3);
+      var cIdx = idx % 3;
+
+      var cell = document.createElement('div');
+      cell.className = 'ryb-img-cell';
+      cell.dataset.veg = isVegMap.at(idx) ? '1' : '0';
+
+      var badge = document.createElement('div');
+      badge.className = 'ryb-cell-check';
+      badge.textContent = '✓';
+
+      var art = document.createElement('div');
+      art.className = 'ryb-veg-art';
+      art.style.backgroundImage = 'url("vegetables_grid.png")';
+      art.style.backgroundSize = '300% 300%';
+      art.style.backgroundPosition = (cIdx * 50) + '% ' + (rIdx * 50) + '%';
+      art.style.backgroundRepeat = 'no-repeat';
+
+      cell.appendChild(badge);
+      cell.appendChild(art);
+      cell.onclick = function() { this.classList.toggle('selected'); };
+      vegGrid.appendChild(cell);
+    }
+
+    document.getElementById('ryb-veg-reset').onclick = function() {
+      vegGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) { c.classList.remove('selected'); });
+      vegMsg.textContent = '';
+    };
+    document.getElementById('ryb-veg-verify').onclick = function() {
+      var cells = vegGrid.querySelectorAll('.ryb-img-cell');
+      var ok = true;
+      cells.forEach(function(c) {
+        if ((c.dataset.veg === '1') !== c.classList.contains('selected')) ok = false;
+      });
+      if (ok) {
+        vegMsg.style.color = '#1a7f37';
+        vegMsg.textContent = 'Vegetables verified!';
+        finishVerification();
+      } else {
+        vegMsg.style.color = '#E31E24';
+        vegMsg.textContent = 'Hint: Tomatoes, bananas, grapes & avocados are botanical fruits!';
+      }
+    };
+  })();
 // Challenge E: 3x3 Reassemble the Intersection (90° rotation per click)
 (function buildRoadChallenge() {
 var canvas = document.createElement('canvas');
