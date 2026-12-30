@@ -536,11 +536,17 @@ var cf = document.createElement('script');
 cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
 cf.async = true;
 document.head.appendChild(cf);
-var allChallenges = new Array('checkboxes', '3d', 'stopsign', 'vegetables', 'roads');
-var lastUsed = localStorage.getItem('ryb_last_challenge');
-var available = allChallenges.filter(function(c) { return c !== lastUsed; });
-var chosen = available.at(Math.floor(Math.random() * available.length));
-localStorage.setItem('ryb_last_challenge', chosen);
+    var otherChallenges = new Array('checkboxes', 'stopsign', 'vegetables', 'roads');
+  var lastChallenge = localStorage.getItem('ryb_last_challenge');
+  var chosen;
+
+  if (Math.random() < 0.5 && lastChallenge !== '3d') {
+    chosen = '3d';
+  } else {
+    var pool = otherChallenges.filter(function(c) { return c !== lastChallenge; });
+    chosen = pool.at(Math.floor(Math.random() * pool.length));
+  }
+  localStorage.setItem('ryb_last_challenge', chosen);
 var titles = {
     'checkboxes': 'Step 2 of 2: Find and check "I\'m not a robot"',
 '3d': 'Step 2 of 2: Decode the 3D Rotating Text',
@@ -635,19 +641,20 @@ grid.appendChild(card);
       h = Math.imul(h, 16777619);
     }
     return h >>> 0;
-  }
+  } 
 
   var videoPool = new Array(
     { src: 'text_anim.mp4',  hash: rybHash('FNZZSD') },
-    { src: 'text_anim1.mp4', hash: rybHash('WVUGYQ') }
+    { src: 'text_anim2.mp4', hash: rybHash('WVUGYQ') }
   );
 
   function pickRandomVideo() {
+    var savedIdx = Number(localStorage.getItem('ryb_last_vid'));
     var idx = Math.floor(Math.random() * videoPool.length);
-    if (videoPool.length > 1 && idx === lastVidIdx) {
+    if (videoPool.length > 1 && idx === savedIdx) {
       idx = (idx + 1) % videoPool.length;
     }
-    lastVidIdx = idx;
+    localStorage.setItem('ryb_last_vid', String(idx));
     var chosenVid = videoPool.at(idx);
     targetHash = chosenVid.hash;
     video3d.src = chosenVid.src;
@@ -656,7 +663,6 @@ grid.appendChild(card);
     input3d.value = '';
     msg3d.textContent = '';
   }
-
   pickRandomVideo();
 
   document.getElementById('ryb-3d-refresh').onclick = pickRandomVideo;
