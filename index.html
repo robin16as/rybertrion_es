@@ -658,45 +658,41 @@ grid.appendChild(card);
     msg3d.textContent = '';
   }
 
-  function renderWaveCaptcha(ts) {
-    var t = (ts || 0) * 0.0028;
+    function renderWaveCaptcha(ts) {
+    var t = (ts || 0) * 0.0026;
     var ctx = canvas3d.getContext('2d');
-    ctx.clearRect(0, 0, 320, 110);
+    ctx.clearRect(0, 0, 320, 115);
 
-    // רקע שמנת בהיר
     ctx.fillStyle = '#f8f7f2';
-    ctx.fillRect(0, 0, 320, 110);
+    ctx.fillRect(0, 0, 320, 115);
 
-    // קווי רשת צבעוניים עדינים מאחורי האותיות (כמו בסרטון)
-    var lineColors = ['rgba(66,133,244,0.35)', 'rgba(219,68,55,0.35)', 'rgba(15,157,88,0.35)', 'rgba(244,180,0,0.4)'];
+    var lineColors = ['rgba(66,133,244,0.45)', 'rgba(15,157,88,0.45)', 'rgba(234,67,53,0.45)', 'rgba(251,188,5,0.5)'];
     for (var l = 0; l < 6; l++) {
       ctx.beginPath();
       ctx.strokeStyle = lineColors[l % lineColors.length];
-      ctx.lineWidth = 2;
-      var y1 = 15 + l * 16 + Math.sin(t + l) * 6;
-      var y2 = 95 - l * 14 + Math.cos(t + l) * 6;
-      ctx.moveTo(0, y1);
-      ctx.bezierCurveTo(110, y2, 210, y1, 320, y2);
+      ctx.lineWidth = 1.6;
+      var yStart = 28 + l * 11 + Math.sin(t + l) * 6;
+      var yEnd = 35 + l * 10 + Math.cos(t + l) * 6;
+      ctx.moveTo(0, yStart);
+      ctx.bezierCurveTo(110, 58 + Math.sin(t + l) * 14, 210, 52 - Math.cos(t + l) * 14, 320, yEnd);
       ctx.stroke();
     }
 
-    // ציור 6 אותיות שחורות עבות שמתנדנדות ומתגלות בגלים
     for (var c = 0; c < activeLetters.length; c++) {
       var item = activeLetters[c];
       ctx.save();
-      var x = 42 + c * 46 + Math.sin(t + item.phase) * 3;
-      var y = 56 + Math.cos(t * 1.2 + item.phase) * 5;
-      var tilt = item.baseTilt + Math.sin(t + item.phase) * 0.18;
-      var stretchY = 1.12 + Math.sin(t * 1.4 + item.phase) * 0.14;
-      var skewX = -0.18 + Math.cos(t + item.phase) * 0.18;
+      var x = 44 + c * 45 + Math.sin(t + item.phase) * 3.5;
+      var y = 57 + Math.cos(t * 1.15 + item.phase) * 5;
+      var tilt = item.baseTilt + Math.sin(t + item.phase) * 0.24;
+      var skewX = -0.14 + Math.cos(t * 1.1 + item.phase) * 0.16;
 
       ctx.translate(x, y);
       ctx.rotate(tilt);
-      ctx.transform(1.05, 0.06, skewX, stretchY, 0, 0);
-      ctx.font = '900 50px "Arial Black", Impact, sans-serif';
+      ctx.transform(1.06, 0.04, skewX, 1.16, 0, 0);
+      ctx.font = '900 50px "Arial Black", "Segoe UI Black", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#181818';
+      ctx.fillStyle = '#161616';
       ctx.fillText(item.ch, 0, 0);
       ctx.restore();
     }
