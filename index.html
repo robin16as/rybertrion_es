@@ -461,14 +461,13 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
       </div>
     </div>
 
-          <!-- Step 2 Option B: Video + Dynamic Warped Text Captcha -->
+           <!-- Step 2 Option B: Randomized Video Captcha Pool -->
     <div class="ryb-stage-panel" id="panel-3d">
       <div class="ryb-center-pad" style="text-align:left;max-width:360px;margin:0 auto;">
         <p style="margin:0 0 10px;font-size:14px;color:#222;font-weight:500;">Enter the text below</p>
         <div style="position:relative;border:1px solid #d0d7de;border-radius:4px;overflow:hidden;background:#f8f7f2;margin-bottom:12px;height:115px;">
-          <video id="ryb-3d-video" src="text_anim.mp4" autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;"></video>
-          <canvas id="ryb-3d-canvas" width="320" height="115" style="position:relative;z-index:1;display:block;width:100%;height:100%;"></canvas>
-          <button type="button" id="ryb-3d-refresh" title="New image" style="position:absolute;bottom:6px;right:8px;z-index:2;background:rgba(248,247,242,0.85);border:none;border-radius:4px;font-size:19px;font-weight:bold;cursor:pointer;padding:2px 6px;">↻</button>
+          <video id="ryb-3d-video" autoplay loop muted playsinline style="display:block;width:100%;height:100%;object-fit:cover;"></video>
+          <button type="button" id="ryb-3d-refresh" title="New video" style="position:absolute;bottom:6px;right:8px;z-index:2;background:rgba(248,247,242,0.88);border:none;border-radius:4px;font-size:19px;font-weight:bold;cursor:pointer;padding:2px 6px;">↻</button>
         </div>
         <div style="display:flex;gap:8px;">
           <input type="text" id="ryb-3d-input" placeholder="Answer" autocomplete="off" style="flex:1;padding:10px 12px;font-size:15px;border:1.5px solid #3b82f6;border-radius:4px;outline:none;">
@@ -477,7 +476,6 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
         <div id="ryb-3d-msg" style="margin-top:8px;font-size:13px;color:#E31E24;min-height:18px;"></div>
       </div>
     </div>
-
     <!-- Step 2 Option C: 4x4 Stop Sign -->
     <div class="ryb-stage-panel" id="panel-stopsign">
       <div class="ryb-blue-banner">
@@ -623,14 +621,12 @@ cbStatus.textContent = 'Wrong box! Find "I\'m not a robot".';
 };
 grid.appendChild(card);
 });
-  // Challenge B: Animated Wave-Distorted Canvas Captcha (Live Motion + Hash)
-  var canvas3d = document.getElementById('ryb-3d-canvas');
+   // Challenge B: Randomized Video Captcha Pool (Hashed Answers)
+  var video3d = document.getElementById('ryb-3d-video');
   var input3d = document.getElementById('ryb-3d-input');
   var msg3d = document.getElementById('ryb-3d-msg');
   var targetHash = 0;
-  var speakLetters = new Array();
-  var activeLetters = new Array();
-  var animFrameId = null;
+  var lastVidIdx = -1;
 
   function rybHash(str) {
     var h = 2166136261;
@@ -641,88 +637,38 @@ grid.appendChild(card);
     return h >>> 0;
   }
 
-  function gen3DCode() {
-    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var res = '';
-    for (var i = 0; i < 6; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
-    targetHash = rybHash(res);
-    speakLetters = res.split('');
-    activeLetters = speakLetters.map(function(ch, idx) {
-      return {
-        ch: ch,
-        phase: idx * 1.1 + Math.random(),
-        baseTilt: (Math.random() * 0.28) - 0.14
-      };
-    });
+  var videoPool = new Array(
+    { src: 'text_anim.mp4',  hash: rybHash('FN22SD') },
+    { src: 'text_anim1.mp4', hash: rybHash('WVUGYQ') }
+  );
+
+  function pickRandomVideo() {
+    var idx = Math.floor(Math.random() * videoPool.length);
+    if (videoPool.length > 1 && idx === lastVidIdx) {
+      idx = (idx + 1) % videoPool.length;
+    }
+    lastVidIdx = idx;
+    var chosenVid = videoPool.at(idx);
+    targetHash = chosenVid.hash;
+    video3d.src = chosenVid.src;
+    video3d.load();
+    video3d.play().catch(function() {});
     input3d.value = '';
     msg3d.textContent = '';
   }
 
-    function renderWaveCaptcha(ts) {
-    var t = (ts || 0) * 0.0026;
-    var ctx = canvas3d.getContext('2d');
-    ctx.clearRect(0, 0, 320, 115);
+  pickRandomVideo();
 
-    ctx.fillStyle = '#f8f7f2';
-    ctx.fillRect(0, 0, 320, 115);
-
-    var lineColors = ['rgba(66,133,244,0.45)', 'rgba(15,157,88,0.45)', 'rgba(234,67,53,0.45)', 'rgba(251,188,5,0.5)'];
-    for (var l = 0; l < 6; l++) {
-      ctx.beginPath();
-      ctx.strokeStyle = lineColors[l % lineColors.length];
-      ctx.lineWidth = 1.6;
-      var yStart = 28 + l * 11 + Math.sin(t + l) * 6;
-      var yEnd = 35 + l * 10 + Math.cos(t + l) * 6;
-      ctx.moveTo(0, yStart);
-      ctx.bezierCurveTo(110, 58 + Math.sin(t + l) * 14, 210, 52 - Math.cos(t + l) * 14, 320, yEnd);
-      ctx.stroke();
-    }
-
-    for (var c = 0; c < activeLetters.length; c++) {
-      var item = activeLetters[c];
-      ctx.save();
-      var x = 44 + c * 45 + Math.sin(t + item.phase) * 3.5;
-      var y = 57 + Math.cos(t * 1.15 + item.phase) * 5;
-      var tilt = item.baseTilt + Math.sin(t + item.phase) * 0.24;
-      var skewX = -0.14 + Math.cos(t * 1.1 + item.phase) * 0.16;
-
-      ctx.translate(x, y);
-      ctx.rotate(tilt);
-      ctx.transform(1.06, 0.04, skewX, 1.16, 0, 0);
-      ctx.font = '900 50px "Arial Black", "Segoe UI Black", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#161616';
-      ctx.fillText(item.ch, 0, 0);
-      ctx.restore();
-    }
-
-    animFrameId = requestAnimationFrame(renderWaveCaptcha);
-  }
-
-  gen3DCode();
-  if (animFrameId) cancelAnimationFrame(animFrameId);
-  renderWaveCaptcha(0);
-
-  document.getElementById('ryb-3d-refresh').onclick = gen3DCode;
-  document.getElementById('ryb-3d-audio').onclick = function() {
-    if ('speechSynthesis' in window) {
-      var u = new SpeechSynthesisUtterance(speakLetters.join(' . '));
-      u.rate = 0.75;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    }
-  };
+  document.getElementById('ryb-3d-refresh').onclick = pickRandomVideo;
   document.getElementById('ryb-3d-verify').onclick = function() {
     var guess = input3d.value.trim().toUpperCase();
-    if (guess.length === 6 && rybHash(guess) === targetHash) {
+    if (guess.length > 0 && rybHash(guess) === targetHash) {
       msg3d.style.color = '#1a7f37';
       msg3d.textContent = 'Verified!';
-      if (animFrameId) cancelAnimationFrame(animFrameId);
       finishVerification();
     } else {
       msg3d.style.color = '#E31E24';
-      msg3d.textContent = 'Incorrect text. Watch the wave motion or click ↻.';
+      msg3d.textContent = 'Incorrect text. Watch closely or click ↻ for another video.';
     }
   };
 // Challenge C: 4x4 Stop Sign Split Image
