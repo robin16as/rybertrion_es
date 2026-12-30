@@ -544,7 +544,7 @@ var available = allChallenges.filter(function(c) { return c !== lastUsed; });
 var chosen = available.at(Math.floor(Math.random() * available.length));
 localStorage.setItem('ryb_last_challenge', chosen);
 var titles = {
-'checkboxes': 'Step 2 of 2: Find and check "I'm not a robot"',
+    'checkboxes': 'Step 2 of 2: Find and check "I\'m not a robot"',
 '3d': 'Step 2 of 2: Decode the 3D Rotating Text',
 'stopsign': 'Step 2 of 2: Select all squares with a Stop Sign',
 'vegetables': 'Step 2 of 2: Select all squares with a Vegetable',
@@ -618,7 +618,7 @@ finishVerification();
 card.classList.add('wrong');
 boxEl.textContent = '✕';
 cbStatus.style.color = '#E31E24';
-cbStatus.textContent = 'Wrong box! Find "I'm not a robot".';
+cbStatus.textContent = 'Wrong box! Find "I\'m not a robot".';
 }
 };
 grid.appendChild(card);
