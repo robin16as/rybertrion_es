@@ -303,7 +303,7 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
     }
   });
 </script>
- <!-- Rybertrion Dual Security Check (Cloudflare + Rybertrion Checkbox Grid) -->
+ <!-- Rybertrion Security Check: Step 1 Cloudflare + Step 2 One Rotating Challenge -->
 <style>
   #ryb-gate-overlay {
     position: fixed; inset: 0; z-index: 99999;
@@ -313,22 +313,23 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
   }
   .ryb-gate-box {
     background: #ffffff; color: #1f2328;
-    width: 100%; max-width: 440px; max-height: 90vh;
+    width: 100%; max-width: 440px; max-height: 92vh;
     border-radius: 10px; border-top: 5px solid #E31E24;
     box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     display: flex; flex-direction: column; overflow: hidden;
     transition: max-width 0.25s ease;
   }
-  .ryb-gate-box.step2-wide { max-width: 840px; }
+  .ryb-gate-box.wide-mode { max-width: 840px; }
   .ryb-gate-header {
-    padding: 16px 20px; background: #2B2B2B; color: #fff;
+    padding: 14px 18px; background: #2B2B2B; color: #fff;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .ryb-gate-title { display: flex; align-items: center; gap: 12px; }
-  .ryb-gate-header h2 { margin: 0; font-size: 17px; }
-  .ryb-gate-sub { font-size: 12px; color: #ccc; margin-top: 3px; }
-  #ryb-step1-body { padding: 28px 24px; text-align: center; background: #fff; }
-  #ryb-step2-body { display: none; flex-direction: column; overflow: hidden; flex: 1; }
+  .ryb-gate-header h2 { margin: 0; font-size: 16px; }
+  .ryb-gate-sub { font-size: 12px; color: #ccc; margin-top: 2px; }
+  .ryb-stage-panel { display: none; flex-direction: column; overflow: hidden; flex: 1; }
+  .ryb-stage-panel.active { display: flex; }
+  .ryb-center-pad { padding: 22px 20px; text-align: center; background: #fff; }
   .ryb-grid {
     padding: 16px; overflow-y: auto;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -337,15 +338,15 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
   .ryb-cb-card {
     background: #fff; border: 1px solid #d0d7de; border-radius: 6px;
     padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
-    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; user-select: none;
+    cursor: pointer; transition: border-color 0.15s; user-select: none;
   }
-  .ryb-cb-card:hover { border-color: #E31E24; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .ryb-cb-card:hover { border-color: #E31E24; }
   .ryb-cb-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
   .ryb-checkbox {
     width: 22px; height: 22px; min-width: 22px;
     border: 2px solid #8c959f; border-radius: 4px; background: #fff;
     display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 15px; transition: all 0.15s;
+    font-weight: bold; font-size: 15px;
   }
   .ryb-cb-card.wrong .ryb-checkbox { border-color: #E31E24; color: #E31E24; background: #fff0f0; }
   .ryb-cb-card.correct .ryb-checkbox { border-color: #1a7f37; color: #fff; background: #1a7f37; }
@@ -355,16 +356,76 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
   }
   .ryb-brand-badge svg { width: 22px; height: 22px; margin-bottom: 2px; }
   .ryb-gate-footer {
-    padding: 10px 20px; background: #fff; border-top: 1px solid #d0d7de;
+    padding: 10px 18px; background: #fff; border-top: 1px solid #d0d7de;
     display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #57606a;
   }
+  .ryb-3d-stage {
+    background: #1a1a1a; border-radius: 8px; padding: 24px 12px; margin-bottom: 16px;
+    perspective: 500px; overflow: hidden; position: relative; border: 1px solid #333;
+  }
+  .ryb-3d-text {
+    display: inline-block; font-family: 'Courier New', monospace; font-size: 34px; font-weight: 900;
+    letter-spacing: 6px; color: #fff; text-shadow: 0 0 10px rgba(227,30,36,0.8), 2px 2px 0 #E31E24;
+    animation: rybSpin3D 4.5s infinite ease-in-out; user-select: none;
+  }
+  @keyframes rybSpin3D {
+    0%   { transform: rotateY(-38deg) rotateX(14deg) skewX(-6deg); }
+    50%  { transform: rotateY(38deg) rotateX(-14deg) skewX(6deg); }
+    100% { transform: rotateY(-38deg) rotateX(14deg) skewX(-6deg); }
+  }
+  .ryb-3d-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(25deg, transparent, transparent 14px, rgba(227,30,36,0.28) 15px, transparent 16px);
+  }
+  .ryb-input-row { display: flex; gap: 8px; justify-content: center; }
+  .ryb-input {
+    padding: 10px 12px; font-size: 16px; border: 2px solid #d0d7de; border-radius: 6px;
+    width: 170px; text-align: center; text-transform: uppercase; letter-spacing: 3px; font-weight: bold;
+  }
+  .ryb-btn {
+    padding: 10px 18px; background: #E31E24; color: #fff; border: none; border-radius: 6px;
+    font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+  .ryb-btn:hover { background: #c4181d; }
+  .ryb-btn-sec {
+    padding: 10px 12px; background: #2B2B2B; color: #fff; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 14px;
+  }
+  .ryb-blue-banner {
+    background: #1a73e8; color: #fff; padding: 14px 18px; text-align: left;
+  }
+  .ryb-blue-banner small { display: block; font-size: 12px; opacity: 0.95; }
+  .ryb-blue-banner strong { font-size: 21px; letter-spacing: 0.2px; }
+  .ryb-stop-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+    background: #fff; padding: 8px; max-width: 340px; margin: 0 auto;
+  }
+  .ryb-3x3-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: #fff; padding: 8px; max-width: 340px; margin: 0 auto;
+  }
+  .ryb-img-cell {
+    position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer;
+    background: #f3f4f6; border: 1px solid #e5e7eb;
+  }
+  .ryb-img-cell img, .ryb-veg-art {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; transition: transform 0.2s ease;
+  }
+  .ryb-img-cell.selected img, .ryb-img-cell.selected .ryb-veg-art { transform: scale(0.84); }
+  .ryb-cell-check {
+    position: absolute; top: 5px; left: 5px; width: 22px; height: 22px;
+    border-radius: 50%; background: #1a73e8; color: #fff; font-size: 13px; font-weight: bold;
+    display: none; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 2;
+  }
+  .ryb-img-cell.selected .ryb-cell-check { display: flex; }
 </style>
 
 <div id="ryb-gate-overlay">
   <div class="ryb-gate-box" id="ryb-gate-box">
     <div class="ryb-gate-header">
       <div class="ryb-gate-title">
-        <div style="background:#fff;border-radius:6px;padding:4px;display:flex;align-items:center;justify-content:center;">
+        <div id="ryb-header-logo" style="background:#fff;border-radius:6px;padding:4px;display:flex;align-items:center;justify-content:center;">
           <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
             <circle cx="24" cy="20" r="10" stroke="#363636" stroke-width="8"/>
             <path d="M24 30 V72 Q24 85 36 74 L58 55" stroke="#363636" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -375,26 +436,93 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
         </div>
         <div>
           <h2>Rybertrion Security Check</h2>
-          <div class="ryb-gate-sub" id="ryb-gate-subtitle">Step 1 of 2: Automated Browser Check</div>
+          <div class="ryb-gate-sub" id="ryb-gate-subtitle">Step 1 of 2: Automated Cloudflare Verification</div>
         </div>
       </div>
       <span style="font-size:11px; color:#E31E24; font-weight:700;">Rybertrion Guard</span>
     </div>
 
-    <!-- Step 1: Cloudflare Turnstile -->
-    <div id="ryb-step1-body">
-      <p style="margin:0 0 18px;font-size:14px;color:#57606a;">Complete the Cloudflare check to unlock Step 2:</p>
-      <div style="display:flex;justify-content:center;min-height:65px;">
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJCxIEJ1Bz2CCNC" data-theme="light" data-callback="onRybStep1Done"></div>
+    <!-- Step 1: Automated Cloudflare Turnstile -->
+    <div class="ryb-stage-panel active" id="panel-cf">
+      <div class="ryb-center-pad">
+        <p style="margin:0 0 18px;font-size:14px;color:#57606a;">Step 1 of 2: Automated browser check via Cloudflare:</p>
+        <div style="display:flex;justify-content:center;min-height:65px;">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJCxIEJ1Bz2CCNC" data-theme="light" data-callback="onRybCfDone"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Step 2: Rybertrion Custom Checkbox Challenge -->
-    <div id="ryb-step2-body">
+    <!-- Step 2 Option A: 55 Checkbox Grid -->
+    <div class="ryb-stage-panel" id="panel-checkboxes">
       <div class="ryb-grid" id="ryb-captcha-grid"></div>
       <div class="ryb-gate-footer">
-        <span id="ryb-gate-status">Step 2 of 2: Check the only true statement ("I'm not a robot").</span>
-        <span>Privacy • Terms</span>
+        <span id="ryb-cb-status">Step 2 of 2: Find and check "I'm not a robot".</span>
+        <span>Rybertrion Guard</span>
+      </div>
+    </div>
+
+    <!-- Step 2 Option B: 3D Rotating Text -->
+    <div class="ryb-stage-panel" id="panel-3d">
+      <div class="ryb-center-pad">
+        <p style="margin:0 0 12px;font-size:14px;color:#57606a;">Step 2 of 2: Type the 6 characters rotating in 3D:</p>
+        <div class="ryb-3d-stage">
+          <div class="ryb-3d-text" id="ryb-3d-code">RY6XAQ</div>
+          <div class="ryb-3d-lines"></div>
+        </div>
+        <div class="ryb-input-row">
+          <input type="text" id="ryb-3d-input" class="ryb-input" maxlength="6" placeholder="CODE" autocomplete="off">
+          <button type="button" class="ryb-btn" id="ryb-3d-verify">Verify</button>
+          <button type="button" class="ryb-btn-sec" id="ryb-3d-refresh" title="New Code">↻</button>
+        </div>
+        <div id="ryb-3d-msg" style="margin-top:10px;font-size:13px;color:#E31E24;min-height:18px;"></div>
+      </div>
+    </div>
+
+    <!-- Step 2 Option C: 4x4 Stop Sign -->
+    <div class="ryb-stage-panel" id="panel-stopsign">
+      <div class="ryb-blue-banner">
+        <small>Select all the squares with a</small>
+        <strong>Stop Sign</strong>
+      </div>
+      <div style="background:#fff;padding-top:6px;">
+        <div class="ryb-stop-grid" id="ryb-stop-grid"></div>
+        <div id="ryb-stop-msg" style="text-align:center;font-size:12px;color:#E31E24;min-height:18px;padding:4px 0;"></div>
+      </div>
+      <div class="ryb-gate-footer">
+        <button type="button" id="ryb-stop-reset" style="background:none;border:none;font-size:20px;cursor:pointer;color:#555;" title="Reset">↻</button>
+        <button type="button" class="ryb-btn" style="background:#1a73e8;" id="ryb-stop-verify">Verify</button>
+      </div>
+    </div>
+
+    <!-- Step 2 Option D: 3x3 Vegetables -->
+    <div class="ryb-stage-panel" id="panel-vegetables">
+      <div class="ryb-blue-banner">
+        <small>Select all the squares with a</small>
+        <strong>Vegetable</strong>
+      </div>
+      <div style="background:#fff;padding-top:6px;">
+               <div class="ryb-3x3-grid" id="ryb-veg-grid"></div>
+               <div id="ryb-veg-msg" style="text-align:center;font-size:12px;color:#E31E24;min-height:18px;padding:4px 0;"></div>
+      </div>
+      <div class="ryb-gate-footer">
+        <button type="button" id="ryb-veg-reset" style="background:none;border:none;font-size:20px;cursor:pointer;color:#555;">↻</button>
+        <button type="button" class="ryb-btn" style="background:#1a73e8;" id="ryb-veg-verify">Verify</button>
+      </div>
+    </div>
+
+    <!-- Step 2 Option E: 3x3 Reassemble the Intersection -->
+    <div class="ryb-stage-panel" id="panel-roads">
+      <div class="ryb-blue-banner">
+        <small>Reassemble the</small>
+        <strong>Intersection</strong>
+      </div>
+      <div style="background:#fff;padding-top:6px;">
+        <div class="ryb-3x3-grid" id="ryb-road-grid"></div>
+        <div id="ryb-road-msg" style="text-align:center;font-size:12px;color:#E31E24;min-height:18px;padding:4px 0;"></div>
+      </div>
+      <div class="ryb-gate-footer">
+        <button type="button" id="ryb-road-reset" style="background:none;border:none;font-size:20px;cursor:pointer;color:#555;">↻</button>
+        <button type="button" class="ryb-btn" style="background:#1a73e8;" id="ryb-road-verify">Verify</button>
       </div>
     </div>
   </div>
@@ -402,89 +530,325 @@ fetch('./jobs.json').then(function(r){return r.json()}).then(function(data){
 
 <script>
 (function() {
-  var overlay = document.getElementById('ryb-gate-overlay');
-  var box = document.getElementById('ryb-gate-box');
-  var step1 = document.getElementById('ryb-step1-body');
-  var step2 = document.getElementById('ryb-step2-body');
-  var subtitle = document.getElementById('ryb-gate-subtitle');
-  var grid = document.getElementById('ryb-captcha-grid');
-  var statusEl = document.getElementById('ryb-gate-status');
-
-  var cf = document.createElement('script');
-  cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
-  cf.async = true;
-  document.head.appendChild(cf);
-
-  window.onRybStep1Done = function() {
-    setTimeout(function() {
-      step1.style.display = 'none';
-      box.classList.add('step2-wide');
-      step2.style.display = 'flex';
-      subtitle.textContent = 'Step 2 of 2: Find and check "I\'m not a robot"';
-    }, 400);
-  };
-
-  var decoys = [
-    "I'm a robot", "I'm not not a robot", "I'm potentially a robot", "I'm a chatbot",
-    "I'm a robocaller", "I dream of electric sheep", "I'm not a human",
-    "I'm a coffee machine with a subscription service", "I'm barely a robot", "I'm a TI-95",
-    "I used to be a robot", "I'm a digital assistant", "I'm in beta", "I'm a military drone",
-    "I'm a neural network", "I'm a sentient toaster", "I'm running on AA batteries",
-    "I'm a turing machine", "I'm not carbon based", "I'm an AI Girlfriend",
-    "I'm a smart fridge", "I'm a CAPTCHA", "I'm a roomba", "I'm a fax machine",
-    "I'm a trading algorithm", "I'm stuck in a loop", "I'm running on dial-up",
-    "I'm an outdated plugin", "I'm Cleverbot", "I'm Akinator", "I'm a microwave",
-    "I'm a pool cleaning bot", "I'm an abandoned Smart TV",
-    "I'm a HP OfficeJet Pro 8139e Wireless All-in-One Printer", "I'm legally a blender",
-    "I'm a global positioning system", "I'm a spam filter", "I'm a cryptocurrency miner",
-    "I'm an elevator music generator", "I'm spyware from the 90s", "I'm an insecure thermostat",
-    "I'm a barcode scanner", "I'm a voice assistant", "I'm a 404 error message",
-    "01010010 01001111 01000010 01001111 01010100", "I'm a pop-up ad",
-    "I'm an autocorrect algorithm", "I'm a cyborg", "I'm a vending machine",
-    "I'm Stockfish", "I'm a warehouse conveyor belt", "I'm Arnold Schwarzenegger",
-    "I'm an easy-bake oven", "I'm a hot single in your area"
-  ];
-
-  var items = decoys.map(function(t) { return { text: t, real: false }; });
-  items.push({ text: "I'm not a robot", real: true });
-  items.sort(function() { return Math.random() - 0.5; });
-
-  var rybLogoSvg = '<svg viewBox="0 0 100 100" fill="none">' +
-    '<circle cx="24" cy="20" r="10" stroke="#363636" stroke-width="8"/>' +
-    '<path d="M24 30 V72 Q24 85 36 74 L58 55" stroke="#363636" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M40 58 V36 Q40 28 48 28 H72 Q80 28 80 36 V46 Q80 54 72 54 H60" stroke="#E31E24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M48 63 L58 55 L76 74" stroke="#E31E24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<circle cx="83" cy="81" r="10" stroke="#E31E24" stroke-width="8"/>' +
-    '</svg>';
-
-  items.forEach(function(item) {
-    var card = document.createElement('div');
-    card.className = 'ryb-cb-card';
-    card.innerHTML =
-      '<div class="ryb-cb-left">' +
-        '<div class="ryb-checkbox"></div>' +
-        '<span>' + item.text + '</span>' +
-      '</div>' +
-      '<div class="ryb-brand-badge">' + rybLogoSvg + '<span>Rybertrion</span></div>';
-
-    card.onclick = function() {
-      var boxEl = card.querySelector('.ryb-checkbox');
-      if (item.real) {
-        card.classList.add('correct');
-        boxEl.textContent = '✓';
-        statusEl.style.color = '#1a7f37';
-        statusEl.textContent = 'Verified! Entering Rybertrion...';
-        setTimeout(function() { overlay.style.display = 'none'; }, 500);
-      } else {
-        card.classList.add('wrong');
-        boxEl.textContent = '✕';
-        statusEl.style.color = '#E31E24';
-        statusEl.textContent = 'Nice try, robot! Find and check "I\'m not a robot".';
-      }
-    };
-    grid.appendChild(card);
-  });
+var overlay = document.getElementById('ryb-gate-overlay');
+var box = document.getElementById('ryb-gate-box');
+var subtitle = document.getElementById('ryb-gate-subtitle');
+var headerSvg = document.querySelector('#ryb-header-logo svg');
+var cf = document.createElement('script');
+cf.src = 'https://challenges.cloudflare.' + 'com/turnstile/v0/api.js';
+cf.async = true;
+document.head.appendChild(cf);
+var allChallenges = new Array('checkboxes', '3d', 'stopsign', 'vegetables', 'roads');
+var lastUsed = localStorage.getItem('ryb_last_challenge');
+var available = allChallenges.filter(function(c) { return c !== lastUsed; });
+var chosen = available.at(Math.floor(Math.random() * available.length));
+localStorage.setItem('ryb_last_challenge', chosen);
+var titles = {
+'checkboxes': 'Step 2 of 2: Find and check "I'm not a robot"',
+'3d': 'Step 2 of 2: Decode the 3D Rotating Text',
+'stopsign': 'Step 2 of 2: Select all squares with a Stop Sign',
+'vegetables': 'Step 2 of 2: Select all squares with a Vegetable',
+'roads': 'Step 2 of 2: Click tiles to rotate 90° and align the Intersection'
+};
+function finishVerification() {
+subtitle.textContent = 'Verified! Entering Rybertrion...';
+setTimeout(function() { overlay.style.display = 'none'; }, 450);
+}
+window.onRybCfDone = function() {
+setTimeout(function() {
+document.getElementById('panel-cf').classList.remove('active');
+if (chosen === 'checkboxes') box.classList.add('wide-mode');
+subtitle.textContent = titles.chosen || titles[chosen];
+document.getElementById('panel-' + chosen).classList.add('active');
+}, 400);
+};
+// Challenge A: 55 Checkbox Grid
+var grid = document.getElementById('ryb-captcha-grid');
+var cbStatus = document.getElementById('ryb-cb-status');
+var decoys = new Array(
+"I'm a robot", "I'm not not a robot", "I'm potentially a robot", "I'm a chatbot",
+"I'm a robocaller", "I dream of electric sheep", "I'm not a human",
+"I'm a coffee machine with a subscription service", "I'm barely a robot", "I'm a TI-95",
+"I used to be a robot", "I'm a digital assistant", "I'm in beta", "I'm a military drone",
+"I'm a neural network", "I'm a sentient toaster", "I'm running on AA batteries",
+"I'm a turing machine", "I'm not carbon based", "I'm an AI Girlfriend",
+"I'm a smart fridge", "I'm a CAPTCHA", "I'm a roomba", "I'm a fax machine",
+"I'm a trading algorithm", "I'm stuck in a loop", "I'm running on dial-up",
+"I'm an outdated plugin", "I'm Cleverbot", "I'm Akinator", "I'm a microwave",
+"I'm a pool cleaning bot", "I'm an abandoned Smart TV",
+"I'm a HP OfficeJet Pro 8139e Wireless All-in-One Printer", "I'm legally a blender",
+"I'm a global positioning system", "I'm a spam filter", "I'm a cryptocurrency miner",
+"I'm an elevator music generator", "I'm spyware from the 90s", "I'm an insecure thermostat",
+"I'm a barcode scanner", "I'm a voice assistant", "I'm a 404 error message",
+"01010010 01001111 01000010 01001111 01010100", "I'm a pop-up ad",
+"I'm an autocorrect algorithm", "I'm a cyborg", "I'm a vending machine",
+"I'm Stockfish", "I'm a warehouse conveyor belt", "I'm Arnold Schwarzenegger",
+"I'm an easy-bake oven", "I'm a hot single in your area"
+);
+var items = decoys.map(function(t) { return { text: t, real: false }; });
+items.push({ text: "I'm not a robot", real: true });
+items.sort(function() { return Math.random() - 0.5; });
+items.forEach(function(item) {
+var card = document.createElement('div');
+card.className = 'ryb-cb-card';
+var left = document.createElement('div');
+left.className = 'ryb-cb-left';
+var boxEl = document.createElement('div');
+boxEl.className = 'ryb-checkbox';
+var label = document.createElement('span');
+label.textContent = item.text;
+left.appendChild(boxEl);
+left.appendChild(label);
+var badge = document.createElement('div');
+badge.className = 'ryb-brand-badge';
+if (headerSvg) badge.appendChild(headerSvg.cloneNode(true));
+var brandTxt = document.createElement('span');
+brandTxt.textContent = 'Rybertrion';
+badge.appendChild(brandTxt);
+card.appendChild(left);
+card.appendChild(badge);
+card.onclick = function() {
+if (item.real) {
+card.classList.add('correct');
+boxEl.textContent = '✓';
+cbStatus.style.color = '#1a7f37';
+cbStatus.textContent = 'Check passed!';
+finishVerification();
+} else {
+card.classList.add('wrong');
+boxEl.textContent = '✕';
+cbStatus.style.color = '#E31E24';
+cbStatus.textContent = 'Wrong box! Find "I'm not a robot".';
+}
+};
+grid.appendChild(card);
+});
+// Challenge B: 3D Rotating Text
+var codeEl = document.getElementById('ryb-3d-code');
+var input3d = document.getElementById('ryb-3d-input');
+var msg3d = document.getElementById('ryb-3d-msg');
+var currentCode = '';
+function gen3DCode() {
+var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var res = 'RY';
+for (var i = 0; i < 4; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+currentCode = res;
+codeEl.textContent = res;
+input3d.value = '';
+msg3d.textContent = '';
+}
+gen3DCode();
+document.getElementById('ryb-3d-refresh').onclick = gen3DCode;
+document.getElementById('ryb-3d-verify').onclick = function() {
+if (input3d.value.trim().toUpperCase() === currentCode) {
+msg3d.style.color = '#1a7f37';
+msg3d.textContent = 'Code verified!';
+finishVerification();
+} else {
+msg3d.style.color = '#E31E24';
+msg3d.textContent = 'Incorrect code. Watch the rotation and try again.';
+}
+};
+// Challenge C: 4x4 Stop Sign Split Image
+(function buildStopSignChallenge() {
+var canvas = document.createElement('canvas');
+canvas.width = 400; canvas.height = 400;
+var ctx = canvas.getContext('2d');
+ctx.fillStyle = '#bfe3f7'; ctx.fillRect(0, 0, 400, 260);
+ctx.fillStyle = '#5c8a3c'; ctx.fillRect(0, 250, 400, 150);
+ctx.fillStyle = '#e6ece8'; ctx.fillRect(15, 160, 230, 110);
+ctx.fillStyle = '#8b7d6b';
+ctx.beginPath(); ctx.moveTo(10, 160); ctx.lineTo(130, 105); ctx.lineTo(250, 160); ctx.closePath(); ctx.fill();
+ctx.fillStyle = '#3b4a54';
+ctx.fillRect(45, 185, 32, 42); ctx.fillRect(115, 185, 32, 42); ctx.fillRect(185, 185, 32, 42);
+ctx.fillStyle = '#b0b8bf'; ctx.fillRect(0, 310, 400, 18);
+ctx.fillStyle = '#8d969e'; ctx.fillRect(272, 195, 14, 205);
+var cx = 278, cy = 140, r = 64;
+ctx.beginPath();
+for (var i = 0; i < 8; i++) {
+var ang = (Math.PI / 8) + (i * Math.PI / 4);
+var px = cx + r * Math.cos(ang), py = cy + r * Math.sin(ang);
+if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+}
+ctx.closePath();
+ctx.fillStyle = '#d91921'; ctx.fill();
+ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Arial, sans-serif';
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.fillText('STOP', cx, cy + 2);
+var stopGrid = document.getElementById('ryb-stop-grid');
+var stopMsg = document.getElementById('ryb-stop-msg');
+var correctIndices = new Array(2, 3, 6, 7);
+for (var idx = 0; idx < 16; idx++) {
+var rIdx = Math.floor(idx / 4), cIdx = idx % 4;
+var tileCanvas = document.createElement('canvas');
+tileCanvas.width = 100; tileCanvas.height = 100;
+tileCanvas.getContext('2d').drawImage(canvas, cIdx * 100, rIdx * 100, 100, 100, 0, 0, 100, 100);
+var cell = document.createElement('div');
+cell.className = 'ryb-img-cell';
+cell.dataset.idx = String(idx);
+var img = document.createElement('img');
+img.src = tileCanvas.toDataURL();
+var badge = document.createElement('div');
+badge.className = 'ryb-cell-check';
+badge.textContent = '✓';
+cell.appendChild(img);
+cell.appendChild(badge);
+cell.onclick = function() { this.classList.toggle('selected'); };
+stopGrid.appendChild(cell);
+}
+document.getElementById('ryb-stop-reset').onclick = function() {
+stopGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) { c.classList.remove('selected'); });
+stopMsg.textContent = '';
+};
+document.getElementById('ryb-stop-verify').onclick = function() {
+var selected = new Array();
+stopGrid.querySelectorAll('.ryb-img-cell.selected').forEach(function(c) { selected.push(Number(c.dataset.idx)); });
+var isMatch = selected.length === correctIndices.length && correctIndices.every(function(v) { return selected.indexOf(v) >= 0; });
+if (isMatch) {
+stopMsg.style.color = '#1a7f37'; stopMsg.textContent = 'Stop Sign verified!';
+finishVerification();
+} else {
+stopMsg.style.color = '#E31E24'; stopMsg.textContent = 'Select all 4 squares containing the red Stop Sign.';
+}
+};
 })();
-</script>
+// Challenge D: 3x3 Vegetable Challenge
+(function buildVegetableChallenge() {
+var vegGrid = document.getElementById('ryb-veg-grid');
+var vegMsg = document.getElementById('ryb-veg-msg');
+var items3x3 = new Array(
+{ emoji: '🍅', bg: '#eef6ea', veg: false },
+{ emoji: '🥕', bg: '#ffffff', veg: true },
+{ emoji: '🧅', bg: '#f8f9fa', veg: true },
+{ emoji: '🍌', bg: '#eef5ec', veg: false },
+{ emoji: '🍇', bg: '#f7f5f0', veg: false },
+{ emoji: '🌽', bg: '#eef6ea', veg: true },
+{ emoji: '🥑', bg: '#f4efe6', veg: false },
+{ emoji: '🥔', bg: '#e9ecef', veg: true, hat: true },
+{ emoji: '🍆', bg: '#ffffff', veg: true }
+);
+items3x3.forEach(function(item) {
+var cell = document.createElement('div');
+cell.className = 'ryb-img-cell';
+cell.dataset.veg = item.veg ? '1' : '0';
+var badge = document.createElement('div');
+badge.className = 'ryb-cell-check'; badge.textContent = '✓';
+var art = document.createElement('div');
+art.className = 'ryb-veg-art'; art.style.background = item.bg;
+if (item.hat) {
+var hat = document.createElement('div');
+hat.textContent = '🎩'; hat.style.fontSize = '22px'; hat.style.marginBottom = '-10px';
+art.appendChild(hat);
+}
+var mainEmoji = document.createElement('div');
+mainEmoji.textContent = item.emoji; mainEmoji.style.fontSize = '48px';
+art.appendChild(mainEmoji);
+cell.appendChild(badge); cell.appendChild(art);
+cell.onclick = function() { cell.classList.toggle('selected'); };
+vegGrid.appendChild(cell);
+});
+document.getElementById('ryb-veg-reset').onclick = function() {
+vegGrid.querySelectorAll('.ryb-img-cell').forEach(function(c) { c.classList.remove('selected'); });
+vegMsg.textContent = '';
+};
+document.getElementById('ryb-veg-verify').onclick = function() {
+var cells = vegGrid.querySelectorAll('.ryb-img-cell');
+var ok = true;
+cells.forEach(function(c) {
+if ((c.dataset.veg === '1') !== c.classList.contains('selected')) ok = false;
+});
+if (ok) {
+vegMsg.style.color = '#1a7f37'; vegMsg.textContent = 'Vegetables verified!';
+finishVerification();
+} else {
+vegMsg.style.color = '#E31E24'; vegMsg.textContent = 'Hint: Tomatoes, bananas, grapes & avocados are botanical fruits!';
+}
+};
+})();
+// Challenge E: 3x3 Reassemble the Intersection (90° rotation per click)
+(function buildRoadChallenge() {
+var canvas = document.createElement('canvas');
+canvas.width = 360; canvas.height = 360;
+var ctx = canvas.getContext('2d');
+ctx.fillStyle = '#4e6e3a'; ctx.fillRect(0, 0, 360, 360);
+ctx.fillStyle = '#6c874a';
+ctx.beginPath(); ctx.arc(85, 85, 55, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(275, 85, 55, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(85, 275, 55, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(275, 275, 55, 0, Math.PI * 2); ctx.fill();
+ctx.lineWidth = 22; ctx.strokeStyle = '#737980';
+ctx.beginPath(); ctx.arc(85, 85, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(275, 85, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(85, 275, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(275, 275, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.lineWidth = 2; ctx.setLineDash(new Array(6, 6)); ctx.strokeStyle = '#ffffff';
+ctx.beginPath(); ctx.arc(85, 85, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(275, 85, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(85, 275, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(275, 275, 65, 0, Math.PI * 2); ctx.stroke();
+ctx.setLineDash(new Array());
+ctx.fillStyle = '#5c6268'; ctx.fillRect(0, 152, 360, 56);
+ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 179, 360, 2);
+ctx.fillStyle = '#686f76'; ctx.fillRect(152, 0, 56, 360);
+ctx.fillStyle = '#ffffff'; ctx.fillRect(179, 0, 2, 360);
+ctx.fillStyle = '#facc15'; ctx.fillRect(158, 95, 7, 13); ctx.fillRect(110, 186, 13, 7);
+ctx.fillStyle = '#E31E24'; ctx.fillRect(186, 220, 7, 13); ctx.fillRect(230, 160, 13, 7);
+var roadGrid = document.getElementById('ryb-road-grid');
+var roadMsg = document.getElementById('ryb-road-msg');
+var startAngles = new Array(0, 90, 180, 270);
+var tileImgs = new Array();
+function randomizeRoads() {
+var anyRotated = false;
+tileImgs.forEach(function(item) {
+var deg = startAngles.at(Math.floor(Math.random() * startAngles.length));
+if (deg !== 0) anyRotated = true;
+item.deg = deg;
+item.img.style.transform = 'rotate(' + deg + 'deg)';
+});
+if (!anyRotated) {
+tileImgs.forEach(function(item, i) {
+if (i === 0) {
+item.deg = 90;
+item.img.style.transform = 'rotate(90deg)';
+}
+});
+}
+roadMsg.textContent = '';
+}
+for (var idx = 0; idx < 9; idx++) {
+var rIdx = Math.floor(idx / 3), cIdx = idx % 3;
+var tileCanvas = document.createElement('canvas');
+tileCanvas.width = 120; tileCanvas.height = 120;
+tileCanvas.getContext('2d').drawImage(canvas, cIdx * 120, rIdx * 120, 120, 120, 0, 0, 120, 120);
+var cell = document.createElement('div');
+cell.className = 'ryb-img-cell';
+var img = document.createElement('img');
+img.src = tileCanvas.toDataURL();
+var stateObj = { img: img, deg: 0 };
+tileImgs.push(stateObj);
+(function(st) {
+cell.onclick = function() {
+st.deg += 90;
+st.img.style.transform = 'rotate(' + st.deg + 'deg)';
+};
+})(stateObj);
+cell.appendChild(img);
+roadGrid.appendChild(cell);
+}
+randomizeRoads();
+document.getElementById('ryb-road-reset').onclick = randomizeRoads;
+document.getElementById('ryb-road-verify').onclick = function() {
+var allAligned = tileImgs.every(function(st) { return (st.deg % 360) === 0; });
+if (allAligned) {
+roadMsg.style.color = '#1a7f37'; roadMsg.textContent = 'Intersection reassembled!';
+finishVerification();
+} else {
+roadMsg.style.color = '#E31E24'; roadMsg.textContent = 'Click the misaligned road tiles to rotate them 90° until connected.';
+}
+};
+})();
+})();
+ </script>
 </body>
 </html>
